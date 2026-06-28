@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A premium, dark-themed Currency Converter web app using live ExchangeRate-API data. Fast, responsive, and easy to use.">
+  <title>Apex Convert | Premium Live Currency Converter</title>
+  
+  <!-- Google Fonts - Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow elements for premium visual appeal -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <main class="app-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="logo-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L17.5 12M21 7.5H7.5" />
+        </svg>
+        <span class="logo-text">Apex<span class="gradient-text">Convert</span></span>
+      </div>
+      <h1 class="app-subtitle">Live Currency Converter</h1>
+    </header>
+
+    <section class="converter-card">
+      <form id="converter-form" novalidate>
+        <!-- Amount Input Field -->
+        <div class="input-group">
+          <label for="amount-input">Amount to Convert</label>
+          <div class="input-wrapper">
+            <span class="input-prefix" id="currency-symbol">$</span>
+            <input 
+              type="number" 
+              id="amount-input" 
+              placeholder="0.00" 
+              value="1.00" 
+              min="0" 
+              step="any" 
+              required
+              aria-label="Amount to convert"
+            >
+          </div>
+        </div>
+
+        <!-- Currency Selector Grid -->
+        <div class="selectors-grid">
+          <!-- FROM Currency -->
+          <div class="select-group">
+            <label for="from-currency">From</label>
+            <div class="custom-select-wrapper">
+              <span class="flag-icon" id="from-flag">🇺🇸</span>
+              <select id="from-currency" aria-label="Convert from currency">
+                <!-- Will be dynamically populated, but keeping static options for backup/accessibility -->
+                <option value="USD" selected>USD - US Dollar</option>
+                <option value="EUR">EUR - Euro</option>
+                <option value="GBP">GBP - British Pound</option>
+                <option value="PKR">PKR - Pakistani Rupee</option>
+                <option value="SAR">SAR - Saudi Riyal</option>
+                <option value="AED">AED - UAE Dirham</option>
+                <option value="INR">INR - Indian Rupee</option>
+                <option value="JPY">JPY - Japanese Yen</option>
+                <option value="CAD">CAD - Canadian Dollar</option>
+                <option value="AUD">AUD - Australian Dollar</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SWAP Button -->
+          <div class="swap-action-container">
+            <button type="button" id="swap-button" aria-label="Swap currencies" class="swap-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="swap-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L17.5 12M21 7.5H7.5" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- TO Currency -->
+          <div class="select-group">
+            <label for="to-currency">To</label>
+            <div class="custom-select-wrapper">
+              <span class="flag-icon" id="to-flag">🇪🇺</span>
+              <select id="to-currency" aria-label="Convert to currency">
+                <option value="USD">USD - US Dollar</option>
+                <option value="EUR" selected>EUR - Euro</option>
+                <option value="GBP">GBP - British Pound</option>
+                <option value="PKR">PKR - Pakistani Rupee</option>
+                <option value="SAR">SAR - Saudi Riyal</option>
+                <option value="AED">AED - UAE Dirham</option>
+                <option value="INR">INR - Indian Rupee</option>
+                <option value="JPY">JPY - Japanese Yen</option>
+                <option value="CAD">CAD - Canadian Dollar</option>
+                <option value="AUD">AUD - Australian Dollar</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="convert-button" class="convert-btn">
+          <span>Convert Rate</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="btn-arrow-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </form>
+
+      <!-- Status Indicator (Errors/Loading) -->
+      <div id="status-message" class="status-message hidden" role="alert"></div>
+
+      <!-- Result Card -->
+      <div id="result-card" class="result-card hidden">
+        <div class="result-label">Converted Amount</div>
+        <div class="result-value-container">
+          <span class="result-value" id="result-value">0.00</span>
+          <span class="result-currency" id="result-currency-code">EUR</span>
+        </div>
+        <div class="rate-details">
+          <span class="rate-equation" id="rate-equation">1 USD = 0.92 EUR</span>
+        </div>
+        <div class="timestamp-container">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="clock-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+          <span class="update-time" id="update-time">Last updated: --:--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular pairs shortcut quick list -->
+    <section class="quick-pairs-section">
+      <h2 class="section-title">Popular Conversions</h2>
+      <div class="quick-pairs-grid">
+        <button type="button" class="quick-pair-card" data-from="USD" data-to="EUR">
+          <span class="pair-flags">🇺🇸 🇪🇺</span>
+          <span class="pair-text">USD to EUR</span>
+        </button>
+        <button type="button" class="quick-pair-card" data-from="EUR" data-to="GBP">
+          <span class="pair-flags">🇪🇺 🇬🇧</span>
+          <span class="pair-text">EUR to GBP</span>
+        </button>
+        <button type="button" class="quick-pair-card" data-from="USD" data-to="PKR">
+          <span class="pair-flags">🇺🇸 🇵🇰</span>
+          <span class="pair-text">USD to PKR</span>
+        </button>
+        <button type="button" class="quick-pair-card" data-from="USD" data-to="INR">
+          <span class="pair-flags">🇺🇸 🇮🇳</span>
+          <span class="pair-text">USD to INR</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 ApexConvert. Built with live ExchangeRate-API data.</p>
+  </footer>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
